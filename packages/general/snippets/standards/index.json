@@ -1,4 +1,5 @@
 {
+  "description": null,
   "items": [
     "hpi",
     "pmh",
@@ -9,5 +10,6 @@
     "exam",
     "investigations",
     "assessment_plan"
-  ]
+  ],
+  "format": "standards_item"
 }
