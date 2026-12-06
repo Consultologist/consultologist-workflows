@@ -1,4 +1,4 @@
-{
-  "label": "History of Present Illness"
-}
+---
+{"title":"History of Present Illness"}
+---
 Document the presenting illness.

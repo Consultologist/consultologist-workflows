@@ -1,4 +1,4 @@
-{
-  "label": "Past Medical History"
-}
+---
+{"title":"Past Medical History"}
+---
 List prior conditions with dates.
