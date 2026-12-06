@@ -1,35 +1,68 @@
+---
+config:
+  layout: elk
+---
 flowchart TD
-    snippet_standards(["snippet.standards"])
-    input_consult_draft(["input.consult_draft"])
-    snippet_snomed_tool_guidance(["snippet.snomed_tool_guidance"])
+    input__consult_draft(["input.consult_draft"])
+    snippet__snomed_tool_guidance(["snippet.snomed_tool_guidance"])
+    snippet__standards(["snippet.standards"])
 
-    extract_patient_concepts["extract_patient_concepts<br/>Extracting clinical concepts"]
-    input_consult_draft --> extract_patient_concepts
-    snippet_snomed_tool_guidance --> extract_patient_concepts
-    identify_problem["identify_problem<br/>Identifying primary problem"]
-    extract_patient_concepts -->|"content"| identify_problem
-    snippet_snomed_tool_guidance --> identify_problem
-    create_typical_trajectory["create_typical_trajectory<br/>Building reference trajectory"]
-    identify_problem -->|"content"| create_typical_trajectory
-    snippet_snomed_tool_guidance --> create_typical_trajectory
-    create_patient_trajectory["create_patient_trajectory<br/>Building patient trajectory"]
-    identify_problem -->|"content"| create_patient_trajectory
-    extract_patient_concepts -->|"content"| create_patient_trajectory
-    create_typical_trajectory -->|"content"| create_patient_trajectory
-    snippet_snomed_tool_guidance --> create_patient_trajectory
+    node__extract_patient_concepts["extract_patient_concepts<br/>Extracting clinical concepts<br/>agent → concept_list · generated"]
 
-    subgraph for_standards["standards: per snippet.standards item"]
-        section_instructions["section_instructions<br/>Applying section instructions"]
-        patient_section_draft["patient_section_draft<br/>Applying patient information"]
-        standard_section_draft["standard_section_draft<br/>Drafting section"]
+    subgraph uses_node__identify_problem["identify_problem · Identifying primary problem"]
+        node__identify_problem__render_1[/"renderer.concept_bullets<br/>concept_list → markdown_block"/]
+        node__identify_problem["identify_problem<br/>Identifying primary problem<br/>agent → concept_list · generated"]
+        node__identify_problem__render_1 --> node__identify_problem
     end
-    standards["standards<br/>Standards<br/>item in snippet.standards"]
-    patient_section_draft -->|"content"| section_instructions
-    standard_section_draft -->|"content"| patient_section_draft
-    input_consult_draft --> patient_section_draft
-    create_patient_trajectory -->|"content"| standard_section_draft
-    snippet_standards -->|"for"| for_standards
-    section_instructions -->|"ret"| standards
 
-    result_consult{{"consult<br/>Consultation note"}}
-    standards --> result_consult
+    subgraph uses_node__create_typical_trajectory["create_typical_trajectory · Building reference trajectory"]
+        node__create_typical_trajectory__render_1[/"renderer.concept_bullets<br/>concept_list → markdown_block"/]
+        node__create_typical_trajectory["create_typical_trajectory<br/>Building reference trajectory<br/>agent → concept_list · generated"]
+        node__create_typical_trajectory__render_1 --> node__create_typical_trajectory
+    end
+
+    subgraph uses_node__create_patient_trajectory["create_patient_trajectory · Building patient trajectory"]
+        node__create_patient_trajectory__render_1[/"renderer.concept_bullets<br/>concept_list → markdown_block"/]
+        node__create_patient_trajectory__render_2[/"renderer.concept_bullets<br/>concept_list → markdown_block"/]
+        node__create_patient_trajectory__render_3[/"renderer.concept_bullets<br/>concept_list → markdown_block"/]
+        node__create_patient_trajectory["create_patient_trajectory<br/>Building patient trajectory<br/>agent → concept_list · generated"]
+        node__create_patient_trajectory__render_1 --> node__create_patient_trajectory
+        node__create_patient_trajectory__render_2 --> node__create_patient_trajectory
+        node__create_patient_trajectory__render_3 --> node__create_patient_trajectory
+    end
+
+    subgraph for_node__standards["standards: per snippet.standards item"]
+        node__standards__section_instructions["section_instructions<br/>Applying section instructions<br/>agent → markdown_block · generated"]
+        node__standards__patient_section_draft["patient_section_draft<br/>Applying patient information<br/>agent → plaintext · generated"]
+        subgraph uses_node__standards__standard_section_draft["standard_section_draft · Drafting section"]
+            node__standards__standard_section_draft__render_1[/"renderer.concept_context<br/>concept_list → markdown_block"/]
+            node__standards__standard_section_draft["standard_section_draft<br/>Drafting section<br/>agent → plaintext · generated"]
+            node__standards__standard_section_draft__render_1 --> node__standards__standard_section_draft
+        end
+        node__standards__section_instructions_stripped["section_instructions_stripped<br/>Applying section instructions<br/>rendered → markdown_block · computed"]
+    end
+    node__standards["standards<br/>Standards<br/>item in snippet.standards"]
+
+    deliverable__consult{{"consult<br/>Consultation note"}}
+
+    input__consult_draft -->|"content"| node__extract_patient_concepts
+    snippet__snomed_tool_guidance --> node__extract_patient_concepts
+    snippet__snomed_tool_guidance --> node__identify_problem
+    node__extract_patient_concepts -->|"value"| node__identify_problem__render_1
+    snippet__snomed_tool_guidance --> node__create_typical_trajectory
+    node__identify_problem -->|"value"| node__create_typical_trajectory__render_1
+    snippet__snomed_tool_guidance --> node__create_patient_trajectory
+    node__identify_problem -->|"value"| node__create_patient_trajectory__render_1
+    node__extract_patient_concepts -->|"value"| node__create_patient_trajectory__render_2
+    node__create_typical_trajectory -->|"value"| node__create_patient_trajectory__render_3
+    node__standards__patient_section_draft -->|"content"| node__standards__section_instructions
+    input__consult_draft -->|"content"| node__standards__patient_section_draft
+    node__standards__standard_section_draft -->|"content"| node__standards__patient_section_draft
+    node__create_patient_trajectory -->|"value"| node__standards__standard_section_draft__render_1
+    node__standards__section_instructions -->|"content"| node__standards__section_instructions_stripped
+    node__standards__section_instructions -.->|"if"| node__standards__section_instructions_stripped
+    snippet__standards -->|"for"| for_node__standards
+    node__standards__section_instructions_stripped -->|"ret"| node__standards
+    node__standards -->|"content"| deliverable__consult
+    classDef modelDerived stroke-dasharray: 5 5
+    class node__extract_patient_concepts,node__identify_problem,node__create_typical_trajectory,node__create_patient_trajectory,node__standards__section_instructions,node__standards__patient_section_draft,node__standards__standard_section_draft,node__standards__section_instructions_stripped,node__standards modelDerived

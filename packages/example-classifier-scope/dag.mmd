@@ -1,39 +1,74 @@
+---
+config:
+  layout: elk
+---
 flowchart TD
-    snippet_plan_sections(["snippet.plan_sections"])
-    snippet_letter(["snippet.letter"])
-    input_consult_draft(["input.consult_draft"])
+    input__consult_draft(["input.consult_draft"])
+    snippet__plan_sections(["snippet.plan_sections"])
+    snippet__letter(["snippet.letter"])
+    run__date(["run.date"])
+    snippet__closing(["snippet.closing"])
+    profile__signature(["profile.signature"])
 
-    scope["scope<br/>Is the referral in scope?"]
-    input_consult_draft --> scope
+    node__scope["scope<br/>Is the referral in scope?<br/>agent → scope_answer · generated"]
 
-    subgraph for_plan_sections["plan_sections: per snippet.plan_sections item"]
-        plan_section["plan_section<br/>Drafting the plan"]
+    subgraph for_node__plan_sections["plan_sections: per snippet.plan_sections item"]
+        node__plan_sections__plan_section["plan_section<br/>Drafting the plan<br/>agent → markdown_block · generated"]
+        node__plan_sections__plan_section_stripped["plan_section_stripped<br/>Drafting the plan<br/>rendered → markdown_block · computed"]
     end
-    plan_sections["plan_sections<br/>Plan sections<br/>item in snippet.plan_sections"]
+    node__plan_sections["plan_sections<br/>Plan sections<br/>item in snippet.plan_sections"]
 
-    subgraph for_letter_decline_letter["letter_decline_letter: per snippet.letter item"]
-        decline_letter["decline_letter<br/>Drafting the decline letter"]
+    subgraph for_node__letter_decline_letter["letter_decline_letter: per snippet.letter item"]
+        node__letter_decline_letter__decline_letter["decline_letter<br/>Drafting the decline letter<br/>agent → markdown_block · generated"]
+        node__letter_decline_letter__decline_letter_stripped["decline_letter_stripped<br/>Drafting the decline letter<br/>rendered → markdown_block · computed"]
     end
-    letter_decline_letter["letter_decline_letter<br/>Letter — drafting the decline letter<br/>item in snippet.letter"]
+    node__letter_decline_letter["letter_decline_letter<br/>Letter — drafting the decline letter<br/>item in snippet.letter"]
 
-    subgraph for_letter_information_request["letter_information_request: per snippet.letter item"]
-        information_request["information_request<br/>Drafting the request for information"]
+    subgraph for_node__letter_information_request["letter_information_request: per snippet.letter item"]
+        node__letter_information_request__information_request["information_request<br/>Drafting the request for information<br/>agent → markdown_block · generated"]
+        node__letter_information_request__information_request_stripped["information_request_stripped<br/>Drafting the request for information<br/>rendered → markdown_block · computed"]
     end
-    letter_information_request["letter_information_request<br/>Letter — drafting the request for information<br/>item in snippet.letter"]
-    input_consult_draft --> plan_section
-    snippet_plan_sections -->|"for"| for_plan_sections
-    plan_section -->|"ret"| plan_sections
-    scope -->|"value"| decline_letter
-    input_consult_draft --> decline_letter
-    snippet_letter -->|"for"| for_letter_decline_letter
-    decline_letter -->|"ret"| letter_decline_letter
-    input_consult_draft --> information_request
-    snippet_letter -->|"for"| for_letter_information_request
-    information_request -->|"ret"| letter_information_request
+    node__letter_information_request["letter_information_request<br/>Letter — drafting the request for information<br/>item in snippet.letter"]
 
-    result_plan{{"plan<br/>Plan"}}
-    plan_sections --> result_plan
-    result_decline_letter{{"decline_letter<br/>Decline letter"}}
-    letter_decline_letter --> result_decline_letter
-    result_information_request{{"information_request<br/>Request for information"}}
-    letter_information_request --> result_information_request
+    deliverable__plan{{"plan<br/>Plan"}}
+
+    subgraph uses_deliverable__decline_letter["decline_letter · Decline letter"]
+        deliverable__decline_letter__render_1[/"renderer.signature_after_blank_line<br/>markdown_block → markdown_block"/]
+        deliverable__decline_letter{{"decline_letter<br/>Decline letter"}}
+        deliverable__decline_letter__render_1 --> deliverable__decline_letter
+    end
+
+    deliverable__information_request{{"information_request<br/>Request for information"}}
+
+    input__consult_draft -->|"content"| node__scope
+    input__consult_draft -->|"content"| node__plan_sections__plan_section
+    node__scope -.->|"if"| node__plan_sections__plan_section
+    node__plan_sections__plan_section -->|"content"| node__plan_sections__plan_section_stripped
+    node__plan_sections__plan_section -.->|"if"| node__plan_sections__plan_section_stripped
+    snippet__plan_sections -->|"for"| for_node__plan_sections
+    node__plan_sections__plan_section_stripped -->|"ret"| node__plan_sections
+    input__consult_draft -->|"content"| node__letter_decline_letter__decline_letter
+    node__scope -->|"value"| node__letter_decline_letter__decline_letter
+    node__scope -.->|"if"| node__letter_decline_letter__decline_letter
+    node__letter_decline_letter__decline_letter -->|"content"| node__letter_decline_letter__decline_letter_stripped
+    node__letter_decline_letter__decline_letter -.->|"if"| node__letter_decline_letter__decline_letter_stripped
+    snippet__letter -->|"for"| for_node__letter_decline_letter
+    node__letter_decline_letter__decline_letter_stripped -->|"ret"| node__letter_decline_letter
+    input__consult_draft -->|"content"| node__letter_information_request__information_request
+    node__scope -.->|"if"| node__letter_information_request__information_request
+    node__letter_information_request__information_request -->|"content"| node__letter_information_request__information_request_stripped
+    node__letter_information_request__information_request -.->|"if"| node__letter_information_request__information_request_stripped
+    snippet__letter -->|"for"| for_node__letter_information_request
+    node__letter_information_request__information_request_stripped -->|"ret"| node__letter_information_request
+    node__plan_sections -->|"content"| deliverable__plan
+    node__scope -.->|"if"| deliverable__plan
+    node__letter_decline_letter -->|"content"| deliverable__decline_letter
+    node__scope -->|"value"| deliverable__decline_letter
+    run__date --> deliverable__decline_letter
+    snippet__closing --> deliverable__decline_letter
+    node__scope -.->|"if"| deliverable__decline_letter
+    profile__signature --> deliverable__decline_letter__render_1
+    node__letter_information_request -->|"content"| deliverable__information_request
+    node__scope -.->|"if"| deliverable__information_request
+    classDef modelDerived stroke-dasharray: 5 5
+    class node__scope,node__plan_sections__plan_section,node__plan_sections__plan_section_stripped,node__plan_sections,node__letter_decline_letter__decline_letter,node__letter_decline_letter__decline_letter_stripped,node__letter_decline_letter,node__letter_information_request__information_request,node__letter_information_request__information_request_stripped,node__letter_information_request modelDerived

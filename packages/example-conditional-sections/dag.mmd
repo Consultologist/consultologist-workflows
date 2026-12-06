@@ -1,57 +1,73 @@
+---
+config:
+  layout: elk
+---
 flowchart TD
-    input_sections(["input.sections"])
-    snippet_sections(["snippet.sections"])
-    input_consult_draft(["input.consult_draft"])
-    input_include_billing(["input.include_billing"])
+    input__sections(["input.sections"])
+    input__consult_draft(["input.consult_draft"])
+    snippet__sections(["snippet.sections"])
+    input__include_billing(["input.include_billing"])
 
-    coverage["coverage<br/>Naming the sections left out"]
-    sections_draft -->|"value, content"| coverage
-
-    subgraph for_sections_draft["sections_draft: per input.sections item"]
-        subgraph case_route_branch_1["route: narrative"]
-            narrative_draft["narrative_draft<br/>Drafting a narrative section"]
+    subgraph for_node__sections_draft["sections_draft: per input.sections.value item"]
+        subgraph case_node__sections_draft__route_branch_1["route: narrative"]
+            node__sections_draft__route__narrative_draft["narrative_draft<br/>Drafting a narrative section<br/>agent → markdown_block · generated"]
         end
-        subgraph case_route_branch_2["route: table"]
-            table_draft["table_draft<br/>Drafting a table section"]
+        subgraph case_node__sections_draft__route_branch_2["route: table"]
+            node__sections_draft__route__table_draft["table_draft<br/>Drafting a table section<br/>agent → markdown_block · generated"]
         end
-        route["route<br/>Routing a section by its kind<br/>case item.value.kind"]
+        node__sections_draft__route["route<br/>Routing a section by its kind<br/>case item.value.kind"]
+        node__sections_draft__route_stripped["route_stripped<br/>Routing a section by its kind<br/>rendered → markdown_block · computed"]
     end
-    sections_draft["sections_draft<br/>Sections — drafting each requested section by its kind<br/>item in input.sections"]
+    node__sections_draft["sections_draft<br/>Sections — drafting each requested section by its kind<br/>item in input.sections.value"]
 
-    subgraph for_patient_summaries["patient_summaries: per input.sections item"]
-        subgraph if_narrative_only_then["narrative_only: then"]
-            patient_summary["patient_summary<br/>Writing the patient-facing line"]
+    subgraph for_node__patient_summaries["patient_summaries: per input.sections.value item"]
+        subgraph if_node__patient_summaries__narrative_only_then["narrative_only: then"]
+            node__patient_summaries__narrative_only__patient_summary["patient_summary<br/>Writing the patient-facing line<br/>agent → markdown_block · generated"]
         end
-        narrative_only["narrative_only<br/>Narrative sections only<br/>if item.value.kind == #quot;narrative#quot;"]
+        node__patient_summaries__narrative_only["narrative_only<br/>Narrative sections only<br/>if item.value.kind = #quot;narrative#quot;"]
+        node__patient_summaries__narrative_only_stripped["narrative_only_stripped<br/>Narrative sections only<br/>rendered → markdown_block · computed"]
     end
-    patient_summaries["patient_summaries<br/>Sections — one patient-facing line per narrative section<br/>item in input.sections"]
+    node__patient_summaries["patient_summaries<br/>Sections — one patient-facing line per narrative section<br/>item in input.sections.value"]
 
-    subgraph for_standing_sections["standing_sections: per snippet.sections item"]
-        subgraph if_applies_then["applies: then"]
-            standing_draft["standing_draft<br/>Tailoring a standing section"]
+    subgraph for_node__standing_sections["standing_sections: per snippet.sections item"]
+        subgraph if_node__standing_sections__applies_then["applies: then"]
+            node__standing_sections__applies__standing_draft["standing_draft<br/>Tailoring a standing section<br/>agent → markdown_block · generated"]
         end
-        applies["applies<br/>Holding the billing section back unless asked<br/>if item.id != #quot;billing#quot; || input.include_billing == true"]
+        node__standing_sections__applies["applies<br/>Holding the billing section back unless asked<br/>if item.id ≠ #quot;billing#quot; or input.include_billing.value = true"]
+        node__standing_sections__applies_stripped["applies_stripped<br/>Holding the billing section back unless asked<br/>rendered → markdown_block · computed"]
     end
-    standing_sections["standing_sections<br/>Standing sections — tailored to this consult<br/>item in snippet.sections"]
-    input_consult_draft --> narrative_draft
-    input_consult_draft --> table_draft
-    narrative_draft -->|"ret (narrative)"| route
-    table_draft -->|"ret (table)"| route
-    input_sections -->|"for"| for_sections_draft
-    route -->|"ret"| sections_draft
-    input_consult_draft --> patient_summary
-    patient_summary -->|"ret (then)"| narrative_only
-    input_sections -->|"for"| for_patient_summaries
-    narrative_only -->|"ret"| patient_summaries
-    input_consult_draft --> standing_draft
-    standing_draft -->|"ret (then)"| applies
-    input_include_billing -.->|"if"| applies
-    snippet_sections -->|"for"| for_standing_sections
-    applies -->|"ret"| standing_sections
+    node__standing_sections["standing_sections<br/>Standing sections — tailored to this consult<br/>item in snippet.sections"]
 
-    result_consult_note{{"consult_note<br/>Consult note"}}
-    sections_draft --> result_consult_note
-    standing_sections --> result_consult_note
-    coverage --> result_consult_note
-    result_patient_summary{{"patient_summary<br/>Patient summary"}}
-    patient_summaries --> result_patient_summary
+    node__coverage["coverage<br/>Naming the sections left out<br/>agent → markdown_block · generated"]
+
+    deliverable__consult_note{{"consult_note<br/>Consult note"}}
+    deliverable__patient_summary{{"patient_summary<br/>Patient summary"}}
+
+    input__consult_draft -->|"content"| node__sections_draft__route__narrative_draft
+    input__consult_draft -->|"content"| node__sections_draft__route__table_draft
+    node__sections_draft__route__narrative_draft -->|"ret (narrative)"| node__sections_draft__route
+    node__sections_draft__route__table_draft -->|"ret (table)"| node__sections_draft__route
+    node__sections_draft__route -->|"content"| node__sections_draft__route_stripped
+    node__sections_draft__route -.->|"if"| node__sections_draft__route_stripped
+    input__sections -->|"for"| for_node__sections_draft
+    node__sections_draft__route_stripped -->|"ret"| node__sections_draft
+    input__consult_draft -->|"content"| node__patient_summaries__narrative_only__patient_summary
+    node__patient_summaries__narrative_only__patient_summary -->|"ret (then)"| node__patient_summaries__narrative_only
+    node__patient_summaries__narrative_only -->|"content"| node__patient_summaries__narrative_only_stripped
+    node__patient_summaries__narrative_only -.->|"if"| node__patient_summaries__narrative_only_stripped
+    input__sections -->|"for"| for_node__patient_summaries
+    node__patient_summaries__narrative_only_stripped -->|"ret"| node__patient_summaries
+    input__consult_draft -->|"content"| node__standing_sections__applies__standing_draft
+    input__include_billing -.->|"if"| node__standing_sections__applies
+    node__standing_sections__applies__standing_draft -->|"ret (then)"| node__standing_sections__applies
+    node__standing_sections__applies -->|"content"| node__standing_sections__applies_stripped
+    node__standing_sections__applies -.->|"if"| node__standing_sections__applies_stripped
+    snippet__sections -->|"for"| for_node__standing_sections
+    node__standing_sections__applies_stripped -->|"ret"| node__standing_sections
+    node__sections_draft -->|"items"| node__coverage
+    node__coverage -->|"content"| deliverable__consult_note
+    node__sections_draft -->|"content"| deliverable__consult_note
+    node__standing_sections -->|"content"| deliverable__consult_note
+    node__patient_summaries -->|"content"| deliverable__patient_summary
+    classDef modelDerived stroke-dasharray: 5 5
+    class node__sections_draft__route__narrative_draft,node__sections_draft__route__table_draft,node__sections_draft__route,node__sections_draft__route_stripped,node__sections_draft,node__patient_summaries__narrative_only__patient_summary,node__patient_summaries__narrative_only,node__patient_summaries__narrative_only_stripped,node__patient_summaries,node__standing_sections__applies__standing_draft,node__standing_sections__applies,node__standing_sections__applies_stripped,node__standing_sections,node__coverage modelDerived

@@ -1,31 +1,48 @@
+---
+config:
+  layout: elk
+---
 flowchart TD
-    snippet_sections(["snippet.sections"])
-    input_seen_on(["input.seen_on"])
-    input_include_billing(["input.include_billing"])
-    input_consult_draft(["input.consult_draft"])
+    snippet__sections(["snippet.sections"])
+    input__encounter_kind(["input.encounter_kind"])
+    input__include_billing(["input.include_billing"])
+    input__consult_draft(["input.consult_draft"])
+    input__seen_on(["input.seen_on"])
 
-
-    subgraph for_sections_consult_note_section["sections_consult_note_section: per snippet.sections item"]
-        consult_note_section["consult_note_section<br/>Drafting the consultation note"]
+    subgraph for_node__sections_consult_note_section["sections_consult_note_section: per snippet.sections item"]
+        node__sections_consult_note_section__consult_note_section["consult_note_section<br/>Drafting the consultation note<br/>agent → markdown_block · generated"]
+        node__sections_consult_note_section__consult_note_section_stripped["consult_note_section_stripped<br/>Drafting the consultation note<br/>rendered → markdown_block · computed"]
     end
-    sections_consult_note_section["sections_consult_note_section<br/>Sections — drafting the consultation note<br/>item in snippet.sections"]
+    node__sections_consult_note_section["sections_consult_note_section<br/>Sections — drafting the consultation note<br/>item in snippet.sections"]
 
-    subgraph for_sections_progress_note_section["sections_progress_note_section: per snippet.sections item"]
-        progress_note_section["progress_note_section<br/>Drafting the progress note"]
+    subgraph for_node__sections_progress_note_section["sections_progress_note_section: per snippet.sections item"]
+        node__sections_progress_note_section__progress_note_section["progress_note_section<br/>Drafting the progress note<br/>agent → markdown_block · generated"]
+        node__sections_progress_note_section__progress_note_section_stripped["progress_note_section_stripped<br/>Drafting the progress note<br/>rendered → markdown_block · computed"]
     end
-    sections_progress_note_section["sections_progress_note_section<br/>Sections — drafting the progress note<br/>item in snippet.sections"]
-    input_seen_on --> consult_note_section
-    input_include_billing --> consult_note_section
-    input_consult_draft --> consult_note_section
-    snippet_sections -->|"for"| for_sections_consult_note_section
-    consult_note_section -->|"ret"| sections_consult_note_section
-    input_seen_on --> progress_note_section
-    input_include_billing --> progress_note_section
-    input_consult_draft --> progress_note_section
-    snippet_sections -->|"for"| for_sections_progress_note_section
-    progress_note_section -->|"ret"| sections_progress_note_section
+    node__sections_progress_note_section["sections_progress_note_section<br/>Sections — drafting the progress note<br/>item in snippet.sections"]
 
-    result_consult_note{{"consult_note<br/>Consultation note"}}
-    sections_consult_note_section --> result_consult_note
-    result_progress_note{{"progress_note<br/>Progress note"}}
-    sections_progress_note_section --> result_progress_note
+    deliverable__consult_note{{"consult_note<br/>Consultation note"}}
+    deliverable__progress_note{{"progress_note<br/>Progress note"}}
+
+    input__consult_draft -->|"content"| node__sections_consult_note_section__consult_note_section
+    input__seen_on -->|"value"| node__sections_consult_note_section__consult_note_section
+    input__encounter_kind -.->|"if"| node__sections_consult_note_section__consult_note_section
+    input__include_billing -.->|"if"| node__sections_consult_note_section__consult_note_section
+    node__sections_consult_note_section__consult_note_section -->|"content"| node__sections_consult_note_section__consult_note_section_stripped
+    node__sections_consult_note_section__consult_note_section -.->|"if"| node__sections_consult_note_section__consult_note_section_stripped
+    snippet__sections -->|"for"| for_node__sections_consult_note_section
+    node__sections_consult_note_section__consult_note_section_stripped -->|"ret"| node__sections_consult_note_section
+    input__consult_draft -->|"content"| node__sections_progress_note_section__progress_note_section
+    input__seen_on -->|"value"| node__sections_progress_note_section__progress_note_section
+    input__encounter_kind -.->|"if"| node__sections_progress_note_section__progress_note_section
+    input__include_billing -.->|"if"| node__sections_progress_note_section__progress_note_section
+    node__sections_progress_note_section__progress_note_section -->|"content"| node__sections_progress_note_section__progress_note_section_stripped
+    node__sections_progress_note_section__progress_note_section -.->|"if"| node__sections_progress_note_section__progress_note_section_stripped
+    snippet__sections -->|"for"| for_node__sections_progress_note_section
+    node__sections_progress_note_section__progress_note_section_stripped -->|"ret"| node__sections_progress_note_section
+    node__sections_consult_note_section -->|"content"| deliverable__consult_note
+    input__encounter_kind -.->|"if"| deliverable__consult_note
+    node__sections_progress_note_section -->|"content"| deliverable__progress_note
+    input__encounter_kind -.->|"if"| deliverable__progress_note
+    classDef modelDerived stroke-dasharray: 5 5
+    class node__sections_consult_note_section__consult_note_section,node__sections_consult_note_section__consult_note_section_stripped,node__sections_consult_note_section,node__sections_progress_note_section__progress_note_section,node__sections_progress_note_section__progress_note_section_stripped,node__sections_progress_note_section modelDerived
