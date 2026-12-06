@@ -1,3 +1,6 @@
+---
+{"kind":"agent","producer":"generated","label":"Writing the patient-facing line","description":null,"format":"markdown_block","reproducible":false,"modelDerived":true,"runDependent":false,"profileCarrying":false,"if":null,"onInvalid":"fail","failIfEmpty":null,"parts":null,"ordered":false}
+---
 You are writing one sentence for the patient about one section of their consultation.
 
 Task:
@@ -16,4 +19,4 @@ Author's notes for this section:
 {{ item.value.notes }}
 
 Consult draft:
-{{ input.consult_draft }}
+{{ input.consult_draft.content }}
