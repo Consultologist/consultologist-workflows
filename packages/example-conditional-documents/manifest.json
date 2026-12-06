@@ -1,91 +1,45 @@
 {
   "name": "example-conditional-documents",
-  "version": "v2026.11.3",
-  "specVersion": 30,
+  "version": "v2026.12.1",
+  "specVersion": 31,
   "derivedFrom": null,
-  "templating": {
-    "engine": "scriban",
-    "engineVersion": "7.2.5"
-  },
-  "inputs": [
-    {
-      "id": "consult_draft",
-      "label": "Consult draft",
-      "required": true
-    },
-    {
-      "id": "seen_on",
-      "label": "Date seen",
-      "required": true,
-      "type": "date"
-    },
-    {
-      "id": "encounter_kind",
-      "label": "Encounter kind",
-      "required": false,
-      "type": "enum",
-      "values": [
-        "new_patient",
-        "follow_up"
-      ]
-    },
-    {
-      "id": "include_billing",
-      "label": "Include a billing sentence",
-      "required": false,
-      "type": "boolean"
-    }
-  ],
-  "nodes": [
-    {
-      "id": "sections_consult_note_section",
-      "label": "Sections \u2014 drafting the consultation note",
-      "for": "item in snippet.sections",
-      "nodes": [
-        "consult_note_section"
-      ],
-      "ret": "node.consult_note_section"
-    },
-    {
-      "id": "consult_note_section",
-      "label": "Drafting the consultation note",
-      "format": "prose"
-    },
-    {
-      "id": "sections_progress_note_section",
-      "label": "Sections \u2014 drafting the progress note",
-      "for": "item in snippet.sections",
-      "nodes": [
-        "progress_note_section"
-      ],
-      "ret": "node.progress_note_section"
-    },
-    {
-      "id": "progress_note_section",
-      "label": "Drafting the progress note",
-      "format": "prose"
-    }
-  ],
+  "title": null,
+  "description": null,
   "tags": [],
-  "deliverables": [
-    {
-      "id": "consult_note",
-      "label": "Consultation note",
-      "sources": [
-        "node.sections_consult_note_section"
-      ],
-      "if": "input.encounter_kind == \u0022new_patient\u0022"
+  "inputs": {
+    "consult_draft": {
+      "label": "Consult draft",
+      "description": null,
+      "format": "markdown_block",
+      "required": true,
+      "channel": null
     },
-    {
-      "id": "progress_note",
-      "label": "Progress note",
-      "sources": [
-        "node.sections_progress_note_section"
-      ],
-      "if": "input.encounter_kind == \u0022follow_up\u0022"
+    "seen_on": {
+      "label": "Date seen",
+      "description": null,
+      "format": "date",
+      "required": true,
+      "channel": null
+    },
+    "encounter_kind": {
+      "label": "Encounter kind",
+      "description": null,
+      "format": {
+        "type": "string",
+        "enum": [
+          "new_patient",
+          "follow_up"
+        ]
+      },
+      "required": false,
+      "channel": null
+    },
+    "include_billing": {
+      "label": "Include a billing sentence",
+      "description": null,
+      "format": "boolean",
+      "required": false,
+      "channel": null
     }
-  ],
-  "snippets": [
-    "sections/"
-  ]
+  }
 }
