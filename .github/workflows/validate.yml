@@ -43,6 +43,10 @@ jobs:
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           dotnet-version: "10.0.x"
+      # The 31 publish script's upload order and refusals, against a stand-in az
+      # (no credential, no registry read).
+      - name: Test the specVersion 31 publish script
+        run: ./scripts/test-publish-workflow-package-v31.sh
       # #399: the licence uploads with every version, so it has to be here.
       - name: The licence is present
         run: |
@@ -58,6 +62,11 @@ jobs:
           path = sys.argv[1]
           d = os.path.dirname(path)
           m = json.load(open(path))
+          # specVersion 31 is a folder of typed files with inputs as an object; the
+          # engine's 31 check (the engine step below) covers its structure.
+          if m.get("specVersion") == 31:
+              print(f"{m.get('name')}@{m.get('version')}: specVersion 31 — structure checked by the engine's 31 check")
+              sys.exit(0)
           name, version = m["name"], m["version"]
           # The path grammar package-format v2026.08.6 publishes: up to four
           # segments (registry-layout.md § 2). A nested name is a path.
@@ -175,9 +184,15 @@ jobs:
           for MANIFEST in $(find packages -name manifest.json | sort); do
             NAME=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['name'])" "$MANIFEST")
             VERSION=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['version'])" "$MANIFEST")
-            CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://consultpubcaeast.blob.core.windows.net/workflow-packages/$NAME/$VERSION/manifest.json")
-            if [ "$CODE" = "200" ]; then
-              echo "::warning::$NAME@$VERSION already published (immutable) — bump the version before tagging"
+            # A 5–30 version is published when its manifest.json is; a 31 version
+            # when its publish.json (the stamp) is.
+            PUBLISHED=""
+            for BLOB in manifest.json publish.json; do
+              CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://consultpubcaeast.blob.core.windows.net/workflow-packages/$NAME/$VERSION/$BLOB")
+              if [ "$CODE" = "200" ]; then PUBLISHED="$BLOB"; break; fi
+            done
+            if [ -n "$PUBLISHED" ]; then
+              echo "::warning::$NAME@$VERSION already published ($PUBLISHED exists; immutable) — bump the version before tagging"
             else
               echo "$NAME@$VERSION not yet published (HTTP $CODE) — publishable"
             fi
