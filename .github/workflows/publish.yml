@@ -119,20 +119,25 @@ jobs:
       # resolve.json and lock.json exist only here, never in the source tree.
       # Before the Azure login, as the validation is: a refusal never holds a
       # registry credential.
+      #
+      # The env names are PKG_*, never VERSION or NAME: MSBuild reads every
+      # environment variable as a property, so VERSION=v2026.12.1 became
+      # $(Version) and the restore failed ("RestoreTask returned false but did
+      # not log an error"; -v q leaves only "The build failed").
       - name: Compile the specVersion 31 version
         if: steps.pkg.outputs.spec == '31'
         timeout-minutes: 10
         env:
-          NAME: ${{ steps.pkg.outputs.name }}
-          VERSION: ${{ steps.pkg.outputs.version }}
-          TAG: ${{ inputs.tag || github.ref_name }}
+          PKG_NAME: ${{ steps.pkg.outputs.name }}
+          PKG_VERSION: ${{ steps.pkg.outputs.version }}
+          PKG_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          PACKAGE="$PWD/packages/$NAME"
+          PACKAGE="$PWD/packages/$PKG_NAME"
           OUT="$RUNNER_TEMP/out"
           cd engine
           dotnet run -v q --file scripts/check-workflow-package-v31.cs -- "$PACKAGE" \
-            --write "$OUT" --version "$VERSION" --published-by "ci $TAG" > "$RUNNER_TEMP/report.json"
+            --write "$OUT" --version "$PKG_VERSION" --published-by "ci $PKG_TAG" > "$RUNNER_TEMP/report.json"
           test -f "$OUT/publish.json"
           echo "written:"; (cd "$OUT" && find . -type f | sort)
       - name: Azure login (OIDC)
