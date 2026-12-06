@@ -1,30 +1,46 @@
+---
+config:
+  layout: elk
+---
 flowchart TD
-    snippet_sections(["snippet.sections"])
-    input_consult_draft(["input.consult_draft"])
+    input__consult_draft(["input.consult_draft"])
+    snippet__sections(["snippet.sections"])
 
-    find_problems["find_problems<br/>Finding the problems"]
-    input_consult_draft --> find_problems
-    follow_up["follow_up<br/>Is a reassessment arranged?"]
-    input_consult_draft --> follow_up
+    node__find_problems["find_problems<br/>Finding the problems<br/>agent → problem_list · generated"]
+    node__follow_up["follow_up<br/>Is a reassessment arranged?<br/>agent → follow_up_answer · generated"]
 
-    subgraph for_problems["problems: per node.find_problems.value.problems item"]
-        draft_problem["draft_problem<br/>Drafting the problem"]
+    subgraph for_node__problems["problems: per node.find_problems.value.problems item"]
+        node__problems__draft_problem["draft_problem<br/>Drafting the problem<br/>agent → markdown_block · generated"]
+        node__problems__draft_problem_stripped["draft_problem_stripped<br/>Drafting the problem<br/>rendered → markdown_block · computed"]
     end
-    problems["problems<br/>Problems<br/>item in node.find_problems.value.problems"]
+    node__problems["problems<br/>Problems<br/>item in node.find_problems.value.problems"]
 
-    subgraph for_sections["sections: per snippet.sections item"]
-        section_draft["section_draft<br/>Drafting the section"]
+    subgraph for_node__sections["sections: per snippet.sections item"]
+        subgraph if_node__sections__applies_then["applies: then"]
+            node__sections__applies__section_draft["section_draft<br/>Drafting the section<br/>agent → markdown_block · generated"]
+        end
+        node__sections__applies["applies<br/>The follow-up plan only when a reassessment is arranged<br/>if item.id ≠ #quot;follow_up_plan#quot; or node.follow_up.value.value = #quot;yes#quot;"]
+        node__sections__applies_stripped["applies_stripped<br/>The follow-up plan only when a reassessment is arranged<br/>rendered → markdown_block · computed"]
     end
-    sections["sections<br/>Standing sections<br/>item in snippet.sections"]
-    input_consult_draft --> draft_problem
-    find_problems -->|"for"| for_problems
-    draft_problem -->|"ret"| problems
-    input_consult_draft --> section_draft
-    follow_up -.->|"if"| section_draft
-    snippet_sections -->|"for"| for_sections
-    section_draft -->|"ret"| sections
-    follow_up -.->|"if"| sections
+    node__sections["sections<br/>Standing sections<br/>item in snippet.sections"]
 
-    result_note{{"note<br/>Problem-oriented note"}}
-    sections --> result_note
-    problems --> result_note
+    deliverable__note{{"note<br/>Problem-oriented note"}}
+
+    input__consult_draft -->|"content"| node__find_problems
+    input__consult_draft -->|"content"| node__follow_up
+    input__consult_draft -->|"content"| node__problems__draft_problem
+    node__problems__draft_problem -->|"content"| node__problems__draft_problem_stripped
+    node__problems__draft_problem -.->|"if"| node__problems__draft_problem_stripped
+    node__find_problems -->|"for"| for_node__problems
+    node__problems__draft_problem_stripped -->|"ret"| node__problems
+    input__consult_draft -->|"content"| node__sections__applies__section_draft
+    node__follow_up -.->|"if"| node__sections__applies
+    node__sections__applies__section_draft -->|"ret (then)"| node__sections__applies
+    node__sections__applies -->|"content"| node__sections__applies_stripped
+    node__sections__applies -.->|"if"| node__sections__applies_stripped
+    snippet__sections -->|"for"| for_node__sections
+    node__sections__applies_stripped -->|"ret"| node__sections
+    node__problems -->|"content"| deliverable__note
+    node__sections -->|"content"| deliverable__note
+    classDef modelDerived stroke-dasharray: 5 5
+    class node__find_problems,node__follow_up,node__problems__draft_problem,node__problems__draft_problem_stripped,node__problems,node__sections__applies__section_draft,node__sections__applies,node__sections__applies_stripped,node__sections modelDerived

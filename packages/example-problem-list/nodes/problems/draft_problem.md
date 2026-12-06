@@ -1,3 +1,6 @@
+---
+{"kind":"agent","producer":"generated","label":"Drafting the problem","description":null,"format":"markdown_block","reproducible":false,"modelDerived":true,"runDependent":false,"profileCarrying":false,"if":null,"onInvalid":"fail","failIfEmpty":null,"parts":null,"ordered":false}
+---
 You are drafting one problem of a problem-oriented consultation note.
 
 Task:
@@ -16,4 +19,4 @@ What the draft says about it:
 {{ item.value.detail }}
 
 Consult draft:
-{{ input.consult_draft }}
+{{ input.consult_draft.content }}

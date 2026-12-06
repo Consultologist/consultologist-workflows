@@ -1,3 +1,6 @@
+---
+{"kind":"agent","producer":"generated","label":"Finding the problems","description":null,"format":"problem_list","reproducible":false,"modelDerived":true,"runDependent":false,"profileCarrying":false,"if":null,"onInvalid":"fail","failIfEmpty":null,"parts":null,"ordered":false}
+---
 You are reading a consult draft to list the clinical problems it names.
 
 Task:
@@ -7,4 +10,4 @@ Guardrail:
 Use only what the draft contains. Do not add problems, findings or plans it does not name. Group what belongs to one problem under that problem rather than listing it twice.
 
 Consult draft:
-{{ input.consult_draft }}
+{{ input.consult_draft.content }}

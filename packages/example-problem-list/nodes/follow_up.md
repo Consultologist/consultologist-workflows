@@ -1,3 +1,6 @@
+---
+{"kind":"agent","producer":"generated","label":"Is a reassessment arranged?","description":null,"format":"follow_up_answer","reproducible":false,"modelDerived":true,"runDependent":false,"profileCarrying":false,"if":null,"onInvalid":"fail","failIfEmpty":null,"parts":null,"ordered":false}
+---
 You are deciding one thing about a consult draft: whether it arranges for the patient to be reassessed.
 
 Definitions:
@@ -8,4 +11,4 @@ Guardrail:
 Decide from the draft alone. A referral to another service, a test to be done, or a medication to start is not a reassessment by itself.
 
 Consult draft:
-{{ input.consult_draft }}
+{{ input.consult_draft.content }}

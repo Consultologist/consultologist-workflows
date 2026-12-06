@@ -1,3 +1,6 @@
+---
+{"kind":"agent","producer":"generated","label":"Drafting the section","description":null,"format":"markdown_block","reproducible":false,"modelDerived":true,"runDependent":false,"profileCarrying":false,"if":null,"onInvalid":"fail","failIfEmpty":null,"parts":null,"ordered":false}
+---
 You are tailoring a standing section of a consultation note to this consult.
 
 Task:
@@ -10,10 +13,10 @@ Output rule:
 Return only prose for this section. No heading, no bullets, no commentary.
 
 Section:
-{{ item.label }}
+{{ item.value.title }}
 
 Section standard:
 {{ item.content }}
 
 Consult draft:
-{{ input.consult_draft }}
+{{ input.consult_draft.content }}
