@@ -22,6 +22,25 @@ repo (Consultologist-Blazor) on 2026-07-23; design in its
 | `example-nested-note` | A demonstration of what specVersion 30 opened — nesting, a `while` and a `let`. `plan` picks the note's sections (`formats/section_plan.json`: a summary and `sections [{ title, purpose }]`); the `parts` loop over them is named by each section's title (`labelField`), and its body outlines the section (`formats/outline.json`) and then runs an **inner loop over that outline's points** (`for item in node.outline.value.points`), one paragraph per point, each reading its section as `item.parent.value.title` — one count per section, settled when that section's outline is found. `section_count` is a `let` (`node.plan.value.sections \| array.size`, a number, no model call). `refine` is a `while` that redrafts the opening summary until a judge (`formats/verdict.json`) calls it good, at most 3 passes, each redraft reading the last verdict as `pass.previous.node.judge.value.feedback`. The record (storage 11) keeps every pass, every section's paragraphs by path (`draft_paragraph:2/1`) and the `let`'s row, computed. Not intended for clinical use. |
 | `example-prior-letters` | A demonstration of a loop that stops early, which specVersion 30 opened. The `letters` loop reads the prior letters one at a time, in the order given, and stops after the first that answers the consult's referral question (`until: node.read_letter.value.answers_question == true`, over `formats/letter_check.json`); the letters after it stay in the record as *not run: stopped early at …*. An assessment reads the letters that were read (`e.skipped` tells the others). It needs at least one prior letter: at specVersion 30 a job whose input list has no entries is refused at start, before anything runs; from 31 the loop settles at zero items and the assessment runs on the draft alone. Not intended for clinical use. |
 
+## specVersion 31 (Milestone 39)
+
+Ten packages are at specVersion 31, version `v2026.12.1`: `general`, `test/general`, `example-two-documents`,
+`example-conditional-documents`, `example-structured-intake`, `example-classifier-scope`, `example-v12-constructs`,
+`example-conditional-sections`, `example-problem-list` and `example-prior-letters`. Each is the engine's migration of its
+30 version (`scripts/migrate-workflow-package.cs --to 31` in Consultologist-Blazor), with the operator's hand edits applied
+as `tests/Fixtures/ByteEquivalence/hand-edits/` records them. The descriptions above say what each package demonstrates;
+at 31 the same idea is written in 31's files (a folder per kind, typed inputs and formats, in-package tests).
+
+Three packages stay at specVersion 30, under the package author's rulings (Consultologist-Blazor#1508):
+
+- `example-macros` and `example-macros-warnings`: some of their instructions are 30 templates whose 31 form needs a
+  design choice the migration does not make, so their edits are not made and publish would refuse them.
+- `example-nested-note`: its two loops over lists known only at run time could open more instances than one job may,
+  and the migration guesses no loop `max`, so publish would refuse it. Where its idea is wanted at 31, a new package
+  is written instead.
+
+Their 30 versions stay published and keep running: the engine runs 5–30 alongside 31.
+
 ## Contract
 
 - One directory per package under `packages/` (`manifest.json`, `prompts/`,
