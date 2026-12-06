@@ -174,6 +174,33 @@ runs `scripts/publish-workflow-package.sh` against the public registry,
 then smoke-checks the published artifacts anonymously. Human registry
 writes are retired; the CI identity is the registry's only writer.
 
+### specVersion 31
+
+A 31 package (a folder of typed files; `manifest.json` with `specVersion` 31
+and `inputs` as an object) is compiled at publish, so it is checked and
+published by the engine's 31 script rather than the 5–30 validator:
+
+- **Checked** on every pull request by `scripts/validate-with-engine.sh`,
+  which reads each manifest's `specVersion` and, at 31, runs the engine's
+  `scripts/check-workflow-package-v31.cs -- <package>` (nothing written; a
+  committed `dag.mmd` must match the drawing). Its `warning:` lines are
+  annotations; `error:` and `refused:` lines fail the run. The same check
+  locally, from an engine checkout with submodules:
+
+  ```
+  dotnet run -v q --file scripts/check-workflow-package-v31.cs -- <package-dir>
+  ```
+
+- **Published** on the tag as above: the script runs again with
+  `--write "$RUNNER_TEMP/out" --version <version> --published-by "ci <tag>"`,
+  and `scripts/publish-workflow-package-v31.sh` uploads what it wrote, every
+  file first, then `LICENSE`, then the stamp `publish.json`, then
+  `latest.json`. The engine reads a 31 version through its stamp, so a
+  publish that stops part-way leaves nothing a reader loads.
+- `resolve.json`, `lock.json`, `publish-report.json` and `publish.json`
+  exist only at publish, never in this repository. They are attached, with a
+  zip of the whole written folder, to the GitHub Release for the tag.
+
 ## Licence
 
 The packages in this repository — manifests, prompts, standards, data and

@@ -20,7 +20,9 @@ on:
 
 permissions:
   id-token: write
-  contents: read
+  # write: a specVersion 31 version's written files are attached to a GitHub
+  # Release for its tag (resolve.json and lock.json exist only at publish).
+  contents: write
 
 jobs:
   publish:
@@ -50,8 +52,10 @@ jobs:
             echo "tag $TAG says $VERSION but manifest declares $MANIFEST_VERSION" >&2
             exit 1
           fi
+          SPEC_VERSION=$(python3 -c "import json; print(json.load(open('packages/$NAME/manifest.json')).get('specVersion'))")
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "spec=$SPEC_VERSION" >> "$GITHUB_OUTPUT"
       # #185: the last gate before an IMMUTABLE publish. A package the engine
       # refuses would otherwise reach the registry and fail later at pin resolve,
       # reported as "registry unavailable" — and the remedy would be a new version
@@ -109,6 +113,28 @@ jobs:
         env:
           NAME: ${{ steps.pkg.outputs.name }}
         run: ./ci/scripts/validate-with-engine.sh engine "packages/$NAME"
+      # specVersion 31 (#1508): the engine compiles the package at publish. Its
+      # check script writes every file of the version into an empty folder,
+      # publish.json (the stamp) last, and those files are what is uploaded.
+      # resolve.json and lock.json exist only here, never in the source tree.
+      # Before the Azure login, as the validation is: a refusal never holds a
+      # registry credential.
+      - name: Compile the specVersion 31 version
+        if: steps.pkg.outputs.spec == '31'
+        timeout-minutes: 10
+        env:
+          NAME: ${{ steps.pkg.outputs.name }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          PACKAGE="$PWD/packages/$NAME"
+          OUT="$RUNNER_TEMP/out"
+          cd engine
+          dotnet run -v q --file scripts/check-workflow-package-v31.cs -- "$PACKAGE" \
+            --write "$OUT" --version "$VERSION" --published-by "ci $TAG" > "$RUNNER_TEMP/report.json"
+          test -f "$OUT/publish.json"
+          echo "written:"; (cd "$OUT" && find . -type f | sort)
       - name: Azure login (OIDC)
         uses: azure/login@532459ea530d8321f2fb9bb10d1e0bcf23869a43 # v3.0.0
         with:
@@ -116,8 +142,15 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Publish to the registry
+        if: steps.pkg.outputs.spec != '31'
         run: ./scripts/publish-workflow-package.sh consultpubcaeast "packages/${{ steps.pkg.outputs.name }}"
+      # The script comes from main (ci/), like the validation: a tag cut before
+      # this script existed can still be dispatched.
+      - name: Publish to the registry (specVersion 31)
+        if: steps.pkg.outputs.spec == '31'
+        run: ./ci/scripts/publish-workflow-package-v31.sh consultpubcaeast "$RUNNER_TEMP/out"
       - name: Smoke-check the published artifacts (anonymous)
+        if: steps.pkg.outputs.spec != '31'
         run: |
           set -euo pipefail
           BASE="https://consultpubcaeast.blob.core.windows.net/workflow-packages"
@@ -126,3 +159,41 @@ jobs:
           LATEST=$(curl -sf "$BASE/$NAME/latest.json" | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])")
           [ "$LATEST" = "$VERSION" ] || { echo "latest.json says $LATEST, expected $VERSION" >&2; exit 1; }
           curl -sf "$BASE/$NAME/$VERSION/manifest.json" | python3 -c "import json,sys; m=json.load(sys.stdin); print('served:', m['name'], m['version'], 'specVersion', m['specVersion'])"
+      - name: Smoke-check the published artifacts (anonymous, specVersion 31)
+        if: steps.pkg.outputs.spec == '31'
+        env:
+          NAME: ${{ steps.pkg.outputs.name }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+        run: |
+          set -euo pipefail
+          BASE="https://consultpubcaeast.blob.core.windows.net/workflow-packages"
+          LATEST=$(curl -sf "$BASE/$NAME/latest.json" | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])")
+          [ "$LATEST" = "$VERSION" ] || { echo "latest.json says $LATEST, expected $VERSION" >&2; exit 1; }
+          curl -sf "$BASE/$NAME/$VERSION/publish.json" | python3 -c "import json,sys; s=json.load(sys.stdin); assert s.get('specVersion') == 31, s; print('served stamp: specVersion', s['specVersion'], 'resolveHash', s['resolveHash'], 'lockHash', s['lockHash'])"
+      # The derived files exist only at publish, so they are attached to the
+      # tag's GitHub Release: the stamp, resolve.json, lock.json and the
+      # publish report one by one, and the whole written folder as a zip. After
+      # the registry publish, so a Release never names a version the registry
+      # does not serve.
+      - name: Attach the written files to the tag's Release (specVersion 31)
+        if: steps.pkg.outputs.spec == '31'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.pkg.outputs.name }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/out"
+          ZIP="$RUNNER_TEMP/$(echo "$NAME" | tr '/' '-')-$VERSION.zip"
+          (cd "$OUT" && zip -qr "$ZIP" .)
+          ASSETS=("$ZIP")
+          for f in publish.json resolve.json lock.json publish-report.json; do
+            if [ -f "$OUT/$f" ]; then ASSETS+=("$OUT/$f"); fi
+          done
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "${ASSETS[@]}" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "$NAME@$VERSION" --notes "$NAME@$VERSION (specVersion 31), as published to the registry. The assets are the files the engine wrote at publish; resolve.json and lock.json are never in the source tree."
+          fi
