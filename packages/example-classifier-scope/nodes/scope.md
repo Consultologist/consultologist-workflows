@@ -1,3 +1,6 @@
+---
+{"kind":"agent","producer":"generated","label":"Is the referral in scope?","description":null,"format":"scope_answer","reproducible":false,"modelDerived":true,"runDependent":false,"profileCarrying":false,"if":null,"onInvalid":"fail","failIfEmpty":null,"parts":null,"ordered":false}
+---
 You are deciding whether a referral belongs in a general medical outpatient clinic.
 
 Task:
@@ -12,4 +15,4 @@ Guardrail:
 Decide from the referral alone. Do not infer facts it does not contain.
 
 Referral:
-{{ input.consult_draft }}
+{{ input.consult_draft.content }}
