@@ -37,6 +37,8 @@ ENGINE="$1"
 shift
 
 SCRIPT="$ENGINE/scripts/validate-workflow-package.cs"
+# specVersion 31 has its own check: the 5–30 validator refuses a 31 folder.
+SCRIPT_V31="$(realpath -m "$ENGINE")/scripts/check-workflow-package-v31.cs"
 
 if [[ ! -f "$SCRIPT" ]]; then
 	echo "error: $SCRIPT not found — is <engine-checkout> a Consultologist-Blazor checkout?" >&2
@@ -59,6 +61,34 @@ trap 'rm -rf "$WORK"' EXIT
 
 for PACKAGE in "$@"; do
 	echo "--- $PACKAGE"
+
+	# specVersion 31: the engine's 31 check (steps 0 to 3 of its publish,
+	# nothing written; a committed dag.mmd must match the drawing). Its stdout
+	# is the report JSON; its warnings and refusals are stderr lines starting
+	# "warning:", "error:" or "refused:". Exit 0 would publish, 1 refused, 2
+	# usage or environment.
+	SPEC=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('specVersion'))" "$PACKAGE/manifest.json" 2>/dev/null || echo "")
+	if [[ "$SPEC" == "31" ]]; then
+		if [[ ! -f "$SCRIPT_V31" ]]; then
+			echo "::error::$PACKAGE is specVersion 31, and $SCRIPT_V31 is not in the engine checkout"
+			STATUS=1
+			continue
+		fi
+		dotnet run -v q --file "$SCRIPT_V31" -- "$PACKAGE" > "$WORK/out" 2> "$WORK/err"
+		CODE=$?
+
+		cat "$WORK/out"
+		cat "$WORK/err" >&2
+
+		sed -n 's/^warning: /::warning::/p' "$WORK/err"
+		sed -n -e 's/^error: /::error::/p' -e 's/^refused: /::error::/p' "$WORK/err"
+
+		if [[ $CODE -ne 0 ]]; then
+			echo "::error::$PACKAGE failed the engine's specVersion 31 check (exit $CODE)"
+			STATUS=1
+		fi
+		continue
+	fi
 
 	# Plain files rather than $(...) with a process substitution for stderr.
 	# Command substitution waits for every writer to the pipe to close, and the
