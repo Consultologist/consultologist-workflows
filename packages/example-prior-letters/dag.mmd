@@ -1,22 +1,32 @@
+---
+config:
+  layout: elk
+---
 flowchart TD
-    input_prior_letters(["input.prior_letters"])
-    input_consult_draft(["input.consult_draft"])
+    input__prior_letters(["input.prior_letters"])
+    input__consult_draft(["input.consult_draft"])
 
-    assessment["assessment<br/>Assessment"]
-    letters -->|"value, content"| assessment
-    input_consult_draft --> assessment
-
-    subgraph for_letters["letters: per input.prior_letters item"]
-        read_letter["read_letter<br/>Reading the letter"]
-        letter_summary["letter_summary<br/>Summarising the letter"]
+    subgraph for_node__letters["letters: per input.prior_letters.value item"]
+        node__letters__read_letter["read_letter<br/>Reading the letter<br/>agent → letter_check · generated"]
+        node__letters__letter_summary["letter_summary<br/>Summarising the letter<br/>agent → markdown_block · generated"]
+        node__letters__letter_summary_stripped["letter_summary_stripped<br/>Summarising the letter<br/>rendered → markdown_block · computed"]
     end
-    letters["letters<br/>Prior letters<br/>item in input.prior_letters"]
-    input_consult_draft --> read_letter
-    read_letter -->|"value"| letter_summary
-    input_prior_letters -->|"for"| for_letters
-    letter_summary -->|"ret"| letters
-    read_letter -.->|"if"| letters
+    node__letters["letters<br/>Prior letters<br/>item in input.prior_letters.value · until node.letters.read_letter.value.answers_question = true"]
 
-    result_note{{"note<br/>Consultation note with prior letters"}}
-    assessment --> result_note
-    letters --> result_note
+    node__assessment["assessment<br/>Assessment<br/>agent → markdown_block · generated"]
+
+    deliverable__note{{"note<br/>Consultation note with prior letters"}}
+
+    input__consult_draft -->|"content"| node__letters__read_letter
+    node__letters__read_letter -->|"value"| node__letters__letter_summary
+    node__letters__letter_summary -->|"content"| node__letters__letter_summary_stripped
+    node__letters__letter_summary -.->|"if"| node__letters__letter_summary_stripped
+    input__prior_letters -->|"for"| for_node__letters
+    node__letters__read_letter -.->|"if"| node__letters
+    node__letters__letter_summary_stripped -->|"ret"| node__letters
+    input__consult_draft -->|"content"| node__assessment
+    node__letters -->|"items"| node__assessment
+    node__assessment -->|"content"| deliverable__note
+    node__letters -->|"content"| deliverable__note
+    classDef modelDerived stroke-dasharray: 5 5
+    class node__letters__read_letter,node__letters__letter_summary,node__letters__letter_summary_stripped,node__letters,node__assessment modelDerived

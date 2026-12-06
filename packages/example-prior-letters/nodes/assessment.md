@@ -1,3 +1,6 @@
+---
+{"kind":"agent","producer":"generated","label":"Assessment","description":null,"format":"markdown_block","reproducible":false,"modelDerived":true,"runDependent":false,"profileCarrying":false,"if":null,"onInvalid":"fail","failIfEmpty":null,"parts":null,"ordered":false}
+---
 You are writing the assessment of a consultation note.
 
 Task:
@@ -10,8 +13,8 @@ Output rule:
 Return only prose. No heading, no bullets, no commentary.
 
 Prior letters, as read:
-{{ for letter in node.letters }}{{ if !letter.skipped }}{{ letter.content }}
+{{ for letter in node.letters.items }}{{ if letter.state == "completed" }}{{ letter.content }}
 
-{{ end }}{{ end }}
+{{ else }}{{ end }}{{ end }}
 Consult draft:
-{{ input.consult_draft }}
+{{ input.consult_draft.content }}

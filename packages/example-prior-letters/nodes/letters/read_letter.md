@@ -1,3 +1,6 @@
+---
+{"kind":"agent","producer":"generated","label":"Reading the letter","description":null,"format":"letter_check","reproducible":false,"modelDerived":true,"runDependent":false,"profileCarrying":false,"if":null,"onInvalid":"fail","failIfEmpty":null,"parts":null,"ordered":false}
+---
 You are reading one prior letter against a consult draft's referral question.
 
 Task:
@@ -10,4 +13,4 @@ Prior letter {{ item.id }}:
 {{ item.value }}
 
 Consult draft:
-{{ input.consult_draft }}
+{{ input.consult_draft.content }}
