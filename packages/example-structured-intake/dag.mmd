@@ -1,59 +1,86 @@
+---
+config:
+  layout: elk
+---
 flowchart TD
-    snippet_sections(["snippet.sections"])
-    input_prior_notes(["input.prior_notes"])
-    input_patient(["input.patient"])
-    input_consult_draft(["input.consult_draft"])
-    input_length_of_stay(["input.length_of_stay"])
+    snippet__sections(["snippet.sections"])
+    input__consult_draft(["input.consult_draft"])
+    input__patient(["input.patient"])
+    input__length_of_stay(["input.length_of_stay"])
+    input__prior_notes(["input.prior_notes"])
 
-
-    subgraph for_sections_note_section["sections_note_section: per snippet.sections item"]
-        note_section["note_section<br/>Drafting the note"]
+    subgraph for_node__sections_note_section["sections_note_section: per snippet.sections item"]
+        node__sections_note_section__note_section["note_section<br/>Drafting the note<br/>agent → markdown_block · generated"]
+        node__sections_note_section__note_section_stripped["note_section_stripped<br/>Drafting the note<br/>rendered → markdown_block · computed"]
     end
-    sections_note_section["sections_note_section<br/>Sections — drafting the note<br/>item in snippet.sections"]
+    node__sections_note_section["sections_note_section<br/>Sections — drafting the note<br/>item in snippet.sections"]
 
-    subgraph for_sections_senior_review_section["sections_senior_review_section: per snippet.sections item"]
-        senior_review_section["senior_review_section<br/>Drafting the senior review request"]
+    subgraph for_node__sections_senior_review_section["sections_senior_review_section: per snippet.sections item"]
+        node__sections_senior_review_section__senior_review_section["senior_review_section<br/>Drafting the senior review request<br/>agent → markdown_block · generated"]
+        node__sections_senior_review_section__senior_review_section_stripped["senior_review_section_stripped<br/>Drafting the senior review request<br/>rendered → markdown_block · computed"]
     end
-    sections_senior_review_section["sections_senior_review_section<br/>Sections — drafting the senior review request<br/>item in snippet.sections"]
+    node__sections_senior_review_section["sections_senior_review_section<br/>Sections — drafting the senior review request<br/>item in snippet.sections"]
 
-    subgraph for_sections_long_stay_section["sections_long_stay_section: per snippet.sections item"]
-        long_stay_section["long_stay_section<br/>Drafting the long-stay summary"]
+    subgraph for_node__sections_long_stay_section["sections_long_stay_section: per snippet.sections item"]
+        node__sections_long_stay_section__long_stay_section["long_stay_section<br/>Drafting the long-stay summary<br/>agent → markdown_block · generated"]
+        node__sections_long_stay_section__long_stay_section_stripped["long_stay_section_stripped<br/>Drafting the long-stay summary<br/>rendered → markdown_block · computed"]
     end
-    sections_long_stay_section["sections_long_stay_section<br/>Sections — drafting the long-stay summary<br/>item in snippet.sections"]
+    node__sections_long_stay_section["sections_long_stay_section<br/>Sections — drafting the long-stay summary<br/>item in snippet.sections"]
 
-    subgraph for_prior_notes_summarise_note["prior_notes_summarise_note: per input.prior_notes item"]
-        summarise_note["summarise_note<br/>Summarising a prior note"]
+    subgraph for_node__prior_notes_summarise_note["prior_notes_summarise_note: per input.prior_notes.value item"]
+        node__prior_notes_summarise_note__summarise_note["summarise_note<br/>Summarising a prior note<br/>agent → markdown_block · generated"]
+        node__prior_notes_summarise_note__summarise_note_stripped["summarise_note_stripped<br/>Summarising a prior note<br/>rendered → markdown_block · computed"]
     end
-    prior_notes_summarise_note["prior_notes_summarise_note<br/>Prior notes — summarising a prior note<br/>item in input.prior_notes"]
+    node__prior_notes_summarise_note["prior_notes_summarise_note<br/>Prior notes — summarising a prior note<br/>item in input.prior_notes.value"]
 
-    subgraph for_prior_notes_index_note["prior_notes_index_note: per input.prior_notes item"]
-        index_note["index_note<br/>Indexing a prior note"]
+    subgraph for_node__prior_notes_index_note["prior_notes_index_note: per input.prior_notes.value item"]
+        node__prior_notes_index_note__index_note["index_note<br/>Indexing a prior note<br/>agent → markdown_block · generated"]
+        node__prior_notes_index_note__index_note_stripped["index_note_stripped<br/>Indexing a prior note<br/>rendered → markdown_block · computed"]
     end
-    prior_notes_index_note["prior_notes_index_note<br/>Prior notes — indexing a prior note<br/>item in input.prior_notes"]
-    input_patient --> note_section
-    input_consult_draft --> note_section
-    snippet_sections -->|"for"| for_sections_note_section
-    note_section -->|"ret"| sections_note_section
-    input_patient --> senior_review_section
-    input_consult_draft --> senior_review_section
-    snippet_sections -->|"for"| for_sections_senior_review_section
-    senior_review_section -->|"ret"| sections_senior_review_section
-    input_length_of_stay --> long_stay_section
-    input_consult_draft --> long_stay_section
-    snippet_sections -->|"for"| for_sections_long_stay_section
-    long_stay_section -->|"ret"| sections_long_stay_section
-    input_prior_notes -->|"for"| for_prior_notes_summarise_note
-    summarise_note -->|"ret"| prior_notes_summarise_note
-    input_prior_notes -->|"for"| for_prior_notes_index_note
-    index_note -->|"ret"| prior_notes_index_note
+    node__prior_notes_index_note["prior_notes_index_note<br/>Prior notes — indexing a prior note<br/>item in input.prior_notes.value"]
 
-    result_note{{"note<br/>Consultation note"}}
-    sections_note_section --> result_note
-    result_senior_review{{"senior_review<br/>Senior review request"}}
-    sections_senior_review_section --> result_senior_review
-    result_long_stay_summary{{"long_stay_summary<br/>Long-stay summary"}}
-    sections_long_stay_section --> result_long_stay_summary
-    result_notes_digest{{"notes_digest<br/>Prior-notes digest"}}
-    prior_notes_summarise_note --> result_notes_digest
-    result_notes_index{{"notes_index<br/>Prior-notes index"}}
-    prior_notes_index_note --> result_notes_index
+    deliverable__note{{"note<br/>Consultation note"}}
+    deliverable__senior_review{{"senior_review<br/>Senior review request"}}
+    deliverable__long_stay_summary{{"long_stay_summary<br/>Long-stay summary"}}
+    deliverable__notes_digest{{"notes_digest<br/>Prior-notes digest"}}
+    deliverable__notes_index{{"notes_index<br/>Prior-notes index"}}
+
+    input__consult_draft -->|"content"| node__sections_note_section__note_section
+    input__patient -->|"value"| node__sections_note_section__note_section
+    node__sections_note_section__note_section -->|"content"| node__sections_note_section__note_section_stripped
+    node__sections_note_section__note_section -.->|"if"| node__sections_note_section__note_section_stripped
+    snippet__sections -->|"for"| for_node__sections_note_section
+    node__sections_note_section__note_section_stripped -->|"ret"| node__sections_note_section
+    input__consult_draft -->|"content"| node__sections_senior_review_section__senior_review_section
+    input__patient -->|"value"| node__sections_senior_review_section__senior_review_section
+    input__patient -.->|"if"| node__sections_senior_review_section__senior_review_section
+    node__sections_senior_review_section__senior_review_section -->|"content"| node__sections_senior_review_section__senior_review_section_stripped
+    node__sections_senior_review_section__senior_review_section -.->|"if"| node__sections_senior_review_section__senior_review_section_stripped
+    snippet__sections -->|"for"| for_node__sections_senior_review_section
+    node__sections_senior_review_section__senior_review_section_stripped -->|"ret"| node__sections_senior_review_section
+    input__consult_draft -->|"content"| node__sections_long_stay_section__long_stay_section
+    input__length_of_stay -->|"value"| node__sections_long_stay_section__long_stay_section
+    input__length_of_stay -.->|"if"| node__sections_long_stay_section__long_stay_section
+    node__sections_long_stay_section__long_stay_section -->|"content"| node__sections_long_stay_section__long_stay_section_stripped
+    node__sections_long_stay_section__long_stay_section -.->|"if"| node__sections_long_stay_section__long_stay_section_stripped
+    snippet__sections -->|"for"| for_node__sections_long_stay_section
+    node__sections_long_stay_section__long_stay_section_stripped -->|"ret"| node__sections_long_stay_section
+    node__prior_notes_summarise_note__summarise_note -->|"content"| node__prior_notes_summarise_note__summarise_note_stripped
+    node__prior_notes_summarise_note__summarise_note -.->|"if"| node__prior_notes_summarise_note__summarise_note_stripped
+    input__prior_notes -->|"for"| for_node__prior_notes_summarise_note
+    node__prior_notes_summarise_note__summarise_note_stripped -->|"ret"| node__prior_notes_summarise_note
+    input__prior_notes -.->|"if"| node__prior_notes_index_note__index_note
+    node__prior_notes_index_note__index_note -->|"content"| node__prior_notes_index_note__index_note_stripped
+    node__prior_notes_index_note__index_note -.->|"if"| node__prior_notes_index_note__index_note_stripped
+    input__prior_notes -->|"for"| for_node__prior_notes_index_note
+    node__prior_notes_index_note__index_note_stripped -->|"ret"| node__prior_notes_index_note
+    node__sections_note_section -->|"content"| deliverable__note
+    node__sections_senior_review_section -->|"content"| deliverable__senior_review
+    input__patient -.->|"if"| deliverable__senior_review
+    node__sections_long_stay_section -->|"content"| deliverable__long_stay_summary
+    input__length_of_stay -.->|"if"| deliverable__long_stay_summary
+    node__prior_notes_summarise_note -->|"content"| deliverable__notes_digest
+    node__prior_notes_index_note -->|"content"| deliverable__notes_index
+    input__prior_notes -.->|"if"| deliverable__notes_index
+    classDef modelDerived stroke-dasharray: 5 5
+    class node__sections_note_section__note_section,node__sections_note_section__note_section_stripped,node__sections_note_section,node__sections_senior_review_section__senior_review_section,node__sections_senior_review_section__senior_review_section_stripped,node__sections_senior_review_section,node__sections_long_stay_section__long_stay_section,node__sections_long_stay_section__long_stay_section_stripped,node__sections_long_stay_section,node__prior_notes_summarise_note__summarise_note,node__prior_notes_summarise_note__summarise_note_stripped,node__prior_notes_summarise_note,node__prior_notes_index_note__index_note,node__prior_notes_index_note__index_note_stripped,node__prior_notes_index_note modelDerived
