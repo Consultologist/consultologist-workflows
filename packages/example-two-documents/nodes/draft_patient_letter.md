@@ -1,3 +1,6 @@
+---
+{"kind":"agent","producer":"generated","label":"Writing the patient letter","description":null,"format":"markdown_block","reproducible":false,"modelDerived":true,"runDependent":false,"profileCarrying":false,"if":null,"onInvalid":"fail","failIfEmpty":null,"parts":{"when_1":{"if":{"blank":[{"var":"input.prior_notes.content"}]},"text":["None were supplied. Write the letter from the sections and concepts alone."]},"when_2":{"if":{"!":[{"blank":[{"var":"input.prior_notes.content"}]}]},"text":["{{ input.prior_notes.content }}"]}},"ordered":false}
+---
 You are writing a short plain-language letter to the patient, summarizing the consult note that was just assembled.
 
 Task:
@@ -16,7 +19,7 @@ Assembled consult sections:
 {{ node.standards.content }}
 
 Patient trajectory concepts:
-{{ node.create_patient_trajectory | concept_context }}
+{{ node.create_patient_trajectory.value | renderer.concept_context }}
 
 Prior notes supplied with the referral:
-{{ if (input.prior_notes | string.strip) == "" }}None were supplied. Write the letter from the sections and concepts alone.{{ else }}{{ input.prior_notes }}{{ end }}
+{{ part.when_1 }}{{ part.when_2 }}

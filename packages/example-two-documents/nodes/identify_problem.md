@@ -1,3 +1,6 @@
+---
+{"kind":"agent","producer":"generated","label":"Identifying primary problem","description":null,"format":"concept_list","reproducible":false,"modelDerived":true,"runDependent":false,"profileCarrying":false,"if":null,"onInvalid":"fail","failIfEmpty":"No valid disease or problem concept was identified.","parts":null,"ordered":false}
+---
 {{ snippet.snomed_tool_guidance.content }}
 
 Identify the primary disease or problem concept from the validated patient concepts.
@@ -10,4 +13,4 @@ Output only one or more SNOMED concept bullets in these exact forms:
 Prefer the disease/problem driving the oncology consult. Do not include commentary, headings, JSON, or non-bullet lines.
 
 Validated patient concepts:
-{{ node.extract_patient_concepts | concept_bullets }}
+{{ node.extract_patient_concepts.value | renderer.concept_bullets }}
